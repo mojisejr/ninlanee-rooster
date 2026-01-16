@@ -4,12 +4,40 @@
   --background: #141414; /* Netflix Dark */
   --foreground: #ffffff;
   --primary: #e50914; /* Netflix Red */
+  --primary-foreground: #ffffff;
+  --card: #1f1f1f;
+  --card-foreground: #ffffff;
+  --popover: #1f1f1f;
+  --popover-foreground: #ffffff;
+  --muted: #2f2f2f;
+  --muted-foreground: #a3a3a3;
+  --accent: #2f2f2f;
+  --accent-foreground: #ffffff;
+  --destructive: #7f1d1d;
+  --destructive-foreground: #ffffff;
+  --border: #2f2f2f;
+  --input: #2f2f2f;
+  --ring: #e50914;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
   --font-sans: var(--font-kanit);
 }
 
@@ -17,4 +45,22 @@ body {
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-kanit), sans-serif;
+}
+
+/* Glassmorphism Utilities */
+.glass {
+  background: rgba(20, 20, 20, 0.7);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.gallery-scrim {
+  background: linear-gradient(
+    to bottom,
+    rgba(20, 20, 20, 0.8) 0%,
+    rgba(20, 20, 20, 0) 20%,
+    rgba(20, 20, 20, 0) 80%,
+    rgba(20, 20, 20, 0.9) 100%
+  );
 }

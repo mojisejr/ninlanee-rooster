@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { Kanit } from "next/font/google";
 import "./globals.css";
+import { Navbar } from "@/components/navigation/navbar";
+import { MobileNav } from "@/components/navigation/mobile-nav";
 
 const kanit = Kanit({
   variable: "--font-kanit",
@@ -21,7 +23,11 @@ export default function RootLayout({
   return (
     <html lang="th">
       <body className={`${kanit.variable} antialiased bg-background text-foreground`}>
-        {children}
+        <Navbar />
+        <main className="min-h-screen pb-16 md:pb-0">
+          {children}
+        </main>
+        <MobileNav />
       </body>
     </html>
   );
