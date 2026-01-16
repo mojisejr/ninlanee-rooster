@@ -3,6 +3,7 @@ import { Kanit } from "next/font/google";
 import "./globals.css";
 import { Navbar } from "@/components/navigation/navbar";
 import { MobileNav } from "@/components/navigation/mobile-nav";
+import { Toaster } from "sonner";
 
 const kanit = Kanit({
   variable: "--font-kanit",
@@ -23,6 +24,7 @@ export default function RootLayout({
   return (
     <html lang="th">
       <body className={`${kanit.variable} antialiased bg-background text-foreground`}>
+        <Toaster richColors position="top-center" />
         <Navbar />
         <main className="min-h-screen pb-16 md:pb-0">
           {children}

@@ -10,6 +10,14 @@ export const auth = betterAuth({
     line: {
       clientId: process.env.LINE_CLIENT_ID as string,
       clientSecret: process.env.LINE_CLIENT_SECRET as string,
+      mapProfileToUser: (profile) => {
+        return {
+          name: profile.name || "LINE User",
+          image: profile.picture,
+          email:
+            profile.email || `${profile.sub || "unknown"}@line.ninlanee.com`,
+        };
+      },
     },
   },
 });

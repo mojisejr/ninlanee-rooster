@@ -25,7 +25,7 @@ export function Navbar() {
 
   const navLinks = [
     { name: "Home", href: "/" },
-    { name: "Gallery", href: "/gallery" },
+    { name: "Dashboard", href: "/dashboard" },
     { name: "Showcase", href: "/showcase" },
   ];
 

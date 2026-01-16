@@ -10,15 +10,16 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { ImageUpload } from '@/components/registry/image-upload';
 import { createChicken } from '@/app/actions/chicken';
-import { useRouter } from 'next/navigation';
+import { unstable_rethrow } from 'next/navigation';
 import { Loader2, ArrowRight, ArrowLeft } from 'lucide-react';
+import { toast } from 'sonner';
 
 interface RegistryFormProps {
   categories: { id: string; name: string }[];
 }
 
 export function RegistryForm({ categories }: RegistryFormProps) {
-  const router = useRouter();
+  // const router = useRouter();
   const [step, setStep] = useState(1);
   const [imageUrls, setImageUrls] = useState<string[]>([]);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -34,16 +35,19 @@ export function RegistryForm({ categories }: RegistryFormProps) {
     setIsSubmitting(true);
     try {
       const res = await createChicken(data, imageUrls);
-      if (res.success) {
-        // TODO: Redirect to My Chickens page
-        router.push('/dashboard?success=true');
-        router.refresh(); // Refresh to show new chicken
-      } else {
-        alert(res.message);
+      
+      // If redirect happens in Server Action, the component unmounts.
+      // If we are here, it might be an error or the redirect hasn't happened yet.
+      // Since createChicken creates a redirect on success, we check for explicit failure.
+      
+      if (res && !res.success) {
+        toast.error(res.message);
+        setIsSubmitting(false);
       }
     } catch (error) {
+      unstable_rethrow(error);
       console.error(error);
-      alert('Something went wrong');
+      toast.error('Something went wrong');
     } finally {
       setIsSubmitting(false);
     }
@@ -79,9 +83,10 @@ export function RegistryForm({ categories }: RegistryFormProps) {
                  <Label>ประเภท / Category</Label>
                  <select 
                   {...form.register('categoryId')}
+                  defaultValue=""
                   className="flex h-12 w-full rounded-md border border-white/10 bg-black/50 px-3 py-1 text-sm shadow-sm backdrop-blur-md focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary text-white"
                  >
-                   <option value="" disabled selected>เลือกหมวดหมู่</option>
+                   <option value="" disabled>เลือกหมวดหมู่</option>
                    {categories.map((c) => (
                      <option key={c.id} value={c.id} className="bg-zinc-900">{c.name}</option>
                    ))}
