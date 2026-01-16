@@ -9,6 +9,9 @@ import { Home, Grid, Trophy, User } from "lucide-react";
 export function MobileNav() {
   const pathname = usePathname();
 
+  // Hide MobileNav on Admin pages
+  if (pathname.startsWith('/admin')) return null;
+
   const navItems = [
     { icon: Home, label: "Home", href: "/" },
     { icon: Grid, label: "Gallery", href: "/gallery" },

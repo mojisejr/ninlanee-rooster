@@ -14,6 +14,9 @@ export function Navbar() {
   const [isScrolled, setIsScrolled] = useState(false);
   const { data: session } = authClient.useSession();
 
+  // Hide Navbar on Admin pages
+  if (pathname.startsWith('/admin')) return null;
+
   // Handle scroll effect
   useEffect(() => {
     const handleScroll = () => {
