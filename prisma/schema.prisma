@@ -1,0 +1,173 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+// -----------------------------------------
+// 1. Better Auth Core Tables
+// -----------------------------------------
+// รองรับ LINE Login และ Session Management
+
+model User {
+  id            String    @id @default(cuid())
+  name          String?
+  email         String?   @unique
+  emailVerified Boolean   @default(false) @map("email_verified")
+  image         String?   // รูปจาก LINE
+  role          String    @default("USER") // USER, ADMIN
+  farmName      String?   @map("farm_name") // ชื่อฟาร์มของ User (สำหรับแสดงผลคู่กับเจ้าของ)
+  phone         String?   
+  onboardingCompleted Boolean @default(false) @map("onboarding_completed") // เช็คว่ากรอกข้อมูลเบื้องต้นครบหรือยัง
+  
+  createdAt     DateTime  @default(now()) @map("created_at")
+  updatedAt     DateTime  @updatedAt @map("updated_at")
+
+  sessions      Session[]
+  accounts      Account[]
+  chickens      Chicken[] // ไก่ที่ User คนนี้เป็นเจ้าของ/ผู้ลงทะเบียน
+
+  @@map("user")
+}
+
+model Session {
+  id        String   @id @default(cuid())
+  userId    String   @map("user_id")
+  token     String   @unique
+  expiresAt DateTime @map("expires_at")
+  ipAddress String?  @map("ip_address")
+  userAgent String?  @map("user_agent")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("session")
+}
+
+model Account {
+  id                    String    @id @default(cuid())
+  userId                String    @map("user_id")
+  accountId             String    @map("account_id")
+  providerId            String    @map("provider_id")
+  accessToken           String?   @map("access_token")
+  refreshToken          String?   @map("refresh_token")
+  accessTokenExpiresAt  DateTime? @map("access_token_expires_at")
+  refreshTokenExpiresAt DateTime? @map("refresh_token_expires_at")
+  scope                 String?
+  idToken               String?   @map("id_token")
+  password              String?
+  createdAt             DateTime  @default(now()) @map("created_at")
+  updatedAt             DateTime  @updatedAt @map("updated_at")
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("account")
+}
+
+model Verification {
+  id         String    @id @default(cuid())
+  identifier String
+  value      String
+  expiresAt  DateTime  @map("expires_at")
+  createdAt  DateTime? @default(now()) @map("created_at")
+  updatedAt  DateTime? @updatedAt @map("updated_at")
+
+  @@map("verification")
+}
+
+// -----------------------------------------
+// 2. Ninlanee Farm Business Logic
+// -----------------------------------------
+
+model Category {
+  id          String    @id @default(cuid())
+  name        String    @unique // เช่น พ่อพันธุ์หลัก, ดาวรุ่ง, แม่พันธุ์สายเลือดเข้ม
+  description String?
+  order       Int       @default(0) // สำหรับจัดเรียงลำดับการแสดงผลหน้าแรก (Netflix Row Order)
+  chickens    Chicken[]
+
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  @@map("category")
+}
+
+model Chicken {
+  id          String    @id @default(cuid()) // Unique Primary Key & URL Slug (e.g., /cert/clsh8n...)
+  certNo      String?   @unique @map("cert_no") // เลขทะเบียนทางการ NLF-xxxx (ออกให้โดย Admin เมื่อ isCertified=true)
+  name        String    // ชื่อไก่ (รองรับภาษาไทย)
+  sex         Sex       @default(MALE)
+  birthDate   DateTime? @map("birth_date")
+  color       String?   // สี/ตำหนิ
+  microchip   String?   @unique
+  description String?   @db.Text
+  
+  // การควบคุมการแสดงผลและสิทธิ์ (The 2-Step Protocol)
+  isApproved  Boolean   @default(false) @map("is_approved") // ผ่านการตรวจสอบเบื้องต้น -> ปรากฏในหน้า Public Showcase
+  isCertified Boolean   @default(false) @map("is_certified") // ได้รับการรับรองสายพันธุ์ -> ปรากฏปุ่มดาวน์โหลดใบเซอร์
+  status      Status    @default(PENDING) // สถานะคำขอ: PENDING, APPROVED, REJECTED
+  
+  // -----------------------------------------
+  // ระบบสายเลือด (Pedigree - Self-Relation)
+  // -----------------------------------------
+  
+  // พ่อ (Sire)
+  sireId      String?   @map("sire_id")
+  sire        Chicken?  @relation("Father", fields: [sireId], references: [id])
+  offspringAsSire Chicken[] @relation("Father")
+
+  // แม่ (Dam)
+  damId       String?   @map("dam_id")
+  dam         Chicken?  @relation("Mother", fields: [damId], references: [id])
+  offspringAsDam  Chicken[] @relation("Mother")
+
+  // -----------------------------------------
+  // ความสัมพันธ์อื่นๆ
+  // -----------------------------------------
+  
+  // เจ้าของ/ผู้ลงทะเบียน
+  ownerId     String    @map("owner_id")
+  owner       User      @relation(fields: [ownerId], references: [id])
+
+  // หมวดหมู่
+  categoryId  String    @map("category_id")
+  category    Category @relation(fields: [categoryId], references: [id])
+
+  // รูปภาพ (1 ไก่ : หลายรูป)
+  media       Media[]
+
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  @@map("chicken")
+}
+
+model Media {
+  id        String   @id @default(cuid())
+  url       String   // Supabase Storage URL
+  isMain    Boolean  @default(false) @map("is_main") // เป็นรูปหน้าปกในหน้า Gallery
+  chickenId String   @map("chicken_id")
+  chicken   Chicken  @relation(fields: [chickenId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@map("media")
+}
+
+// -----------------------------------------
+// Enums
+// -----------------------------------------
+
+enum Sex {
+  MALE
+  FEMALE
+}
+
+enum Status {
+  PENDING
+  APPROVED
+  REJECTED
+}
