@@ -9,6 +9,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { ImageUpload } from '@/components/registry/image-upload';
+import { BloodlineSearch } from '@/components/registry/bloodline-search';
 import { createChicken } from '@/app/actions/chicken';
 import { unstable_rethrow } from 'next/navigation';
 import { Loader2, ArrowRight, ArrowLeft } from 'lucide-react';
@@ -53,9 +54,17 @@ export function RegistryForm({ categories }: RegistryFormProps) {
     }
   };
 
-  const nextStep = async () => {
+  const nextToImages = async () => {
     const valid = await form.trigger(['name', 'categoryId', 'sex', 'birthDate', 'color', 'description']);
     if (valid) setStep(2);
+  };
+
+  const nextToBloodline = () => {
+    if (imageUrls.length === 0) {
+      toast.error('กรุณาอัปโหลดรูปอย่างน้อย 1 รูป');
+      return;
+    }
+    setStep(3);
   };
 
   return (
@@ -63,6 +72,7 @@ export function RegistryForm({ categories }: RegistryFormProps) {
       <div className="mb-8 flex justify-center space-x-4">
         <div className={`h-2 w-16 rounded-full transition-colors ${step >= 1 ? 'bg-primary' : 'bg-white/10'}`} />
         <div className={`h-2 w-16 rounded-full transition-colors ${step >= 2 ? 'bg-primary' : 'bg-white/10'}`} />
+        <div className={`h-2 w-16 rounded-full transition-colors ${step >= 3 ? 'bg-primary' : 'bg-white/10'}`} />
       </div>
 
       <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
@@ -128,7 +138,7 @@ export function RegistryForm({ categories }: RegistryFormProps) {
             </div>
 
             <div className="pt-4 flex justify-end">
-              <Button type="button" onClick={nextStep} className="w-full md:w-auto">
+              <Button type="button" onClick={nextToImages} className="w-full md:w-auto">
                 ถัดไป <ArrowRight className="ml-2 w-4 h-4" />
               </Button>
             </div>
@@ -137,7 +147,7 @@ export function RegistryForm({ categories }: RegistryFormProps) {
 
         {step === 2 && (
           <div className="space-y-6 animate-in fade-in slide-in-from-right-4 duration-300">
-            <h2 className="text-xl font-semibold text-white mb-4">รูปภาพและสายเลือด</h2>
+            <h2 className="text-xl font-semibold text-white mb-4">รูปภาพ (Images)</h2>
             
             <div className="space-y-2">
               <Label>รูปภาพ (สูงสุด 3 รูป)</Label>
@@ -147,17 +157,44 @@ export function RegistryForm({ categories }: RegistryFormProps) {
               <p className="text-xs text-gray-500">รูปแรกจะเป็นรูปหลัก (Cover)</p>
             </div>
 
-            {/* Placeholder for Bloodline logic */}
-            <div className="opacity-50 pointer-events-none filter blur-[1px]">
-               <Label>พ่อพันธุ์ & แม่พันธุ์ (Coming Soon)</Label>
-               <Input placeholder="ระบบค้นหาสายเลือดจะเปิดใช้งานในเฟสถัดไป" disabled />
-            </div>
-
             <div className="pt-6 flex justify-between gap-4">
               <Button type="button" variant="outline" onClick={() => setStep(1)} disabled={isSubmitting}>
                 <ArrowLeft className="mr-2 w-4 h-4" /> ย้อนกลับ
               </Button>
-              <Button type="submit" className="flex-1" disabled={isSubmitting || imageUrls.length === 0}>
+              <Button type="button" onClick={nextToBloodline} className="w-full md:w-auto" disabled={imageUrls.length === 0}>
+                ถัดไป (สายเลือด) <ArrowRight className="ml-2 w-4 h-4" />
+              </Button>
+            </div>
+            {imageUrls.length === 0 && (
+              <p className="text-center text-xs text-red-400">กรุณาอัปโหลดรูปอย่างน้อย 1 รูป</p>
+            )}
+          </div>
+        )}
+
+        {step === 3 && (
+          <div className="space-y-6 animate-in fade-in slide-in-from-right-4 duration-300">
+            <h2 className="text-xl font-semibold text-white mb-4">สายเลือด (Pedigree)</h2>
+            <p className="text-sm text-gray-400 -mt-3 mb-4">ระบุพ่อพันธุ์และแม่พันธุ์เพื่อเชื่อมโยง Pedigree (ไม่บังคับ)</p>
+            
+            <div className="space-y-6">
+               <BloodlineSearch 
+                  label="พ่อพันธุ์ / Sire" 
+                  sex="MALE" 
+                  onSelect={(id) => form.setValue('sireId', id ?? undefined)} 
+                />
+               
+               <BloodlineSearch 
+                  label="แม่พันธุ์ / Dam" 
+                  sex="FEMALE" 
+                  onSelect={(id) => form.setValue('damId', id ?? undefined)} 
+                />
+            </div>
+
+            <div className="pt-6 flex justify-between gap-4">
+              <Button type="button" variant="outline" onClick={() => setStep(2)} disabled={isSubmitting}>
+                <ArrowLeft className="mr-2 w-4 h-4" /> ย้อนกลับ
+              </Button>
+              <Button type="submit" className="flex-1" disabled={isSubmitting}>
                 {isSubmitting ? (
                   <>
                     <Loader2 className="mr-2 h-4 w-4 animate-spin" /> บันทึกข้อมูล
@@ -167,9 +204,6 @@ export function RegistryForm({ categories }: RegistryFormProps) {
                 )}
               </Button>
             </div>
-            {imageUrls.length === 0 && (
-              <p className="text-center text-xs text-red-400">กรุณาอัปโหลดรูปอย่างน้อย 1 รูป</p>
-            )}
           </div>
         )}
       </form>

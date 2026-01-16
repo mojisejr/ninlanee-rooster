@@ -119,3 +119,28 @@ export async function deleteChicken(id: string) {
         return { success: false, message: 'เกิดข้อผิดพลาดในการลบข้อมูล' };
     }
 }
+
+export async function searchChickens(query: string, sex?: 'MALE' | 'FEMALE') {
+  if (!query || query.length < 2) return [];
+  
+  return await prisma.chicken.findMany({
+      where: {
+          name: {
+              contains: query,
+              mode: 'insensitive',
+          },
+          ...(sex && { sex }),
+          status: 'APPROVED', // Only approved chickens can be parents? Or generally available ones? Let's say any for now, or maybe only approved ones to encourage registry?
+          // Actually, let's allow finding any chicken for now, maybe filter by isApproved if we want "official" linkage. 
+          // For now, let's keep it open or maybe just public ones? 
+          // Let's assume all chickens in the system can be searched to link parents.
+      },
+      include: {
+          media: {
+              where: { isMain: true },
+              take: 1
+          }
+      },
+      take: 5,
+  });
+}
