@@ -6,6 +6,7 @@ import { auth } from '@/lib/auth';
 import { headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
+import { deleteFiles } from './storage';
 
 export async function createChicken(formData: any, imageUrls: string[]) {
   const session = await auth.api.getSession({
@@ -60,6 +61,111 @@ export async function createChicken(formData: any, imageUrls: string[]) {
   redirect('/dashboard?success=true');
 }
 
+export async function updateChicken(id: string, formData: any, imageUrls: string[]) {
+  const session = await auth.api.getSession({
+    headers: await headers()
+  });
+
+  if (!session) {
+    return { success: false, message: 'Unauthorized' };
+  }
+
+  const validatedFields = chickenSchema.safeParse(formData);
+
+  if (!validatedFields.success) {
+    return {
+      success: false,
+      message: 'Validation failed',
+      errors: validatedFields.error.flatten().fieldErrors,
+    };
+  }
+
+  const { name, categoryId, sex, birthDate, color, description, sireId, damId } = validatedFields.data;
+
+  try {
+    const currentChicken = await prisma.chicken.findUnique({
+      where: { id },
+      include: { media: true }
+    });
+
+    if (!currentChicken || currentChicken.ownerId !== session.user.id) {
+      return { success: false, message: 'Permission denied' };
+    }
+
+    // Identify removed images to delete from Storage
+    const newUrlSet = new Set(imageUrls);
+    const removedMedia = currentChicken.media.filter(m => !newUrlSet.has(m.url));
+    const removedPaths = removedMedia.map(m => {
+        const parts = m.url.split('/chickens/');
+        return parts.length > 1 ? parts[1] : null;
+    }).filter(p => p !== null) as string[];
+
+    if (removedPaths.length > 0) {
+        await deleteFiles(removedPaths);
+    }
+
+    await prisma.$transaction(async (tx) => {
+      // Update basic info
+      await tx.chicken.update({
+        where: { id },
+        data: {
+          name,
+          categoryId,
+          sex,
+          birthDate: birthDate ? new Date(birthDate) : undefined,
+          color,
+          description,
+          sireId: sireId || null,
+          damId: damId || null,
+          status: 'PENDING', // Reset status to PENDING on edit? Or keep as is? Let's reset to ensure it's re-verified if critical info changes. Or maybe 'DRAFT' if we had draft. Let's keep existing status or maybe set to PENDING. Design decision: Let's set to PENDING.
+        },
+      });
+
+      // Update media (Delete all re-create strategy for simplicity and order)
+      await tx.media.deleteMany({ where: { chickenId: id } });
+      
+      if (imageUrls.length > 0) {
+        await tx.media.createMany({
+          data: imageUrls.map((url, index) => ({
+            chickenId: id,
+            url,
+            isMain: index === 0,
+          })),
+        });
+      }
+    });
+
+    revalidatePath('/dashboard');
+    revalidatePath(`/registry/edit/${id}`);
+  } catch (error) {
+    console.error('Update Error:', error);
+    return { success: false, message: 'เกิดข้อผิดพลาดในการแก้ไขข้อมูล' };
+  }
+
+  redirect('/dashboard?updated=true');
+}
+
+export async function getChickenById(id: string) {
+  const session = await auth.api.getSession({
+      headers: await headers()
+  });
+
+  if (!session) return null;
+
+  const chicken = await prisma.chicken.findUnique({
+    where: { id },
+    include: {
+      media: true,
+      sire: { include: { media: true } },
+      dam: { include: { media: true } },
+    },
+  });
+
+  if (!chicken || chicken.ownerId !== session.user.id) return null;
+
+  return chicken;
+}
+
 export async function getCategories() {
   return await prisma.category.findMany({
     orderBy: { order: 'asc' },
@@ -102,11 +208,23 @@ export async function deleteChicken(id: string) {
         // Verify ownership
         const chicken = await prisma.chicken.findUnique({
             where: { id },
+            include: { media: true },
         });
 
         if (!chicken || chicken.ownerId !== session.user.id) {
             return { success: false, message: 'Permission denied or chicken not found' };
         }
+
+        // Delete files from storage
+        const filePaths = chicken.media.map(m => {
+             // URL format: .../storage/v1/object/public/chickens/folder/file
+             // We need: folder/file
+             // Split by bucket name 'chickens'
+             const parts = m.url.split('/chickens/');
+             return parts.length > 1 ? parts[1] : null;
+        }).filter(p => p !== null) as string[];
+        
+        await deleteFiles(filePaths);
 
         await prisma.chicken.delete({
             where: { id },

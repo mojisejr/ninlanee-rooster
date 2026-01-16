@@ -9,10 +9,11 @@ import Image from 'next/image';
 interface ImageUploadProps {
   onImagesChange: (urls: string[]) => void;
   maxFiles?: number;
+  initialImages?: string[];
 }
 
-export function ImageUpload({ onImagesChange, maxFiles = 3 }: ImageUploadProps) {
-  const [images, setImages] = useState<string[]>([]);
+export function ImageUpload({ onImagesChange, maxFiles = 3, initialImages = [] }: ImageUploadProps) {
+  const [images, setImages] = useState<string[]>(initialImages);
   const [uploading, setUploading] = useState(false);
 
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {

@@ -40,3 +40,23 @@ export async function uploadImage(formData: FormData, folder: string = 'uploads'
     return { success: false, message: 'Internal Server Error' }
   }
 }
+
+export async function deleteFiles(paths: string[]) {
+  if (!paths.length) return { success: true }
+  
+  try {
+    const { data, error } = await supabase.storage
+      .from('chickens')
+      .remove(paths)
+
+    if (error) {
+      console.error('Delete Error:', error)
+      return { success: false, message: error.message }
+    }
+
+    return { success: true, message: 'Files deleted' }
+  } catch (error) {
+    console.error('Server Action Error:', error)
+    return { success: false, message: 'Internal Server Error' }
+  }
+}

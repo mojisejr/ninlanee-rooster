@@ -18,15 +18,16 @@ interface BloodlineSearchProps {
   label: string;
   sex: 'MALE' | 'FEMALE';
   value?: string | null;
+  initialSelected?: ChickenSearchResult | null; // Add this
   onSelect: (id: string | null) => void;
 }
 
-export function BloodlineSearch({ label, sex, value, onSelect }: BloodlineSearchProps) {
+export function BloodlineSearch({ label, sex, value, initialSelected, onSelect }: BloodlineSearchProps) {
   const [query, setQuery] = useState('');
   const [results, setResults] = useState<ChickenSearchResult[]>([]);
   const [isSearching, setIsSearching] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
-  const [selectedChicken, setSelectedChicken] = useState<ChickenSearchResult | null>(null);
+  const [selectedChicken, setSelectedChicken] = useState<ChickenSearchResult | null>(initialSelected || null);
   const containerRef = useRef<HTMLDivElement>(null);
 
   // Debounce logic manually if hook missing

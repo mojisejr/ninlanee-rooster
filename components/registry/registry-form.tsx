@@ -10,24 +10,34 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { ImageUpload } from '@/components/registry/image-upload';
 import { BloodlineSearch } from '@/components/registry/bloodline-search';
-import { createChicken } from '@/app/actions/chicken';
+import { createChicken, updateChicken } from '@/app/actions/chicken';
 import { unstable_rethrow } from 'next/navigation';
 import { Loader2, ArrowRight, ArrowLeft } from 'lucide-react';
 import { toast } from 'sonner';
 
 interface RegistryFormProps {
   categories: { id: string; name: string }[];
+  initialData?: any;
 }
 
-export function RegistryForm({ categories }: RegistryFormProps) {
+export function RegistryForm({ categories, initialData }: RegistryFormProps) {
   // const router = useRouter();
   const [step, setStep] = useState(1);
-  const [imageUrls, setImageUrls] = useState<string[]>([]);
+  const [imageUrls, setImageUrls] = useState<string[]>(initialData?.media?.map((m: any) => m.url) || []);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const form = useForm<ChickenFormData>({
     resolver: zodResolver(chickenSchema),
-    defaultValues: {
+    defaultValues: initialData ? {
+      name: initialData.name,
+      categoryId: initialData.categoryId,
+      sex: initialData.sex,
+      birthDate: initialData.birthDate ? new Date(initialData.birthDate).toISOString().split('T')[0] : '', // Format YYYY-MM-DD
+      color: initialData.color || '',
+      description: initialData.description || '',
+      sireId: initialData.sireId || undefined,
+      damId: initialData.damId || undefined,
+    } : {
       sex: 'MALE',
     },
   });
@@ -35,7 +45,9 @@ export function RegistryForm({ categories }: RegistryFormProps) {
   const onSubmit = async (data: ChickenFormData) => {
     setIsSubmitting(true);
     try {
-      const res = await createChicken(data, imageUrls);
+      const res = initialData 
+        ? await updateChicken(initialData.id, data, imageUrls)
+        : await createChicken(data, imageUrls);
       
       // If redirect happens in Server Action, the component unmounts.
       // If we are here, it might be an error or the redirect hasn't happened yet.
@@ -152,7 +164,7 @@ export function RegistryForm({ categories }: RegistryFormProps) {
             <div className="space-y-2">
               <Label>รูปภาพ (สูงสุด 3 รูป)</Label>
               <div className="bg-white/5 p-4 rounded-xl border border-white/5">
-                <ImageUpload onImagesChange={setImageUrls} />
+                <ImageUpload onImagesChange={setImageUrls} initialImages={imageUrls} />
               </div>
               <p className="text-xs text-gray-500">รูปแรกจะเป็นรูปหลัก (Cover)</p>
             </div>
@@ -180,12 +192,16 @@ export function RegistryForm({ categories }: RegistryFormProps) {
                <BloodlineSearch 
                   label="พ่อพันธุ์ / Sire" 
                   sex="MALE" 
+                  value={form.watch('sireId')}
+                  initialSelected={initialData?.sire}
                   onSelect={(id) => form.setValue('sireId', id ?? undefined)} 
                 />
                
                <BloodlineSearch 
                   label="แม่พันธุ์ / Dam" 
                   sex="FEMALE" 
+                  value={form.watch('damId')}
+                  initialSelected={initialData?.dam}
                   onSelect={(id) => form.setValue('damId', id ?? undefined)} 
                 />
             </div>
