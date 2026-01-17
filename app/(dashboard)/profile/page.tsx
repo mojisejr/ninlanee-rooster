@@ -66,10 +66,10 @@ export default async function ProfilePage() {
                         </div>
 
                         <div className="flex items-start gap-3 p-4 rounded-xl bg-white/5 border border-white/5">
-                            <Mail className="w-5 h-5 text-gray-400 mt-0.5" />
-                            <div className="flex-1">
+                            <Mail className="w-5 h-5 text-gray-400 mt-0.5 flex-shrink-0" />
+                            <div className="flex-1 min-w-0">
                                 <p className="text-xs text-gray-400 mb-1">อีเมล</p>
-                                <p className="text-white font-medium">{user.email || 'ไม่ระบุ'}</p>
+                                <p className="text-white font-medium text-sm break-all">{user.email || 'ไม่ระบุ'}</p>
                             </div>
                         </div>
 

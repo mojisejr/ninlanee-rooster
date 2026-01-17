@@ -20,11 +20,11 @@ export function MobileNav() {
   ];
 
   return (
-    <div className="fixed bottom-0 left-0 right-0 z-50 md:hidden">
+    <div className="fixed bottom-0 left-0 right-0 z-50 md:hidden" style={{ paddingBottom: 'env(safe-area-inset-bottom)' }}>
       {/* Dynamic Gradient Border at top */}
       <div className="h-[1px] w-full bg-gradient-to-r from-transparent via-white/20 to-transparent" />
       
-      <nav className="flex h-16 items-center justify-around bg-black/95 backdrop-blur-lg px-2 pb-safe">
+      <nav className="flex h-16 items-center justify-around bg-black/95 backdrop-blur-lg px-2">
         {navItems.map((item) => {
           const isActive = pathname === item.href;
           return (

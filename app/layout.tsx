@@ -26,7 +26,7 @@ export default function RootLayout({
       <body className={`${kanit.variable} antialiased bg-background text-foreground`}>
         <Toaster richColors position="top-center" />
         <Navbar />
-        <main className="min-h-screen pb-16 md:pb-0">
+        <main className="min-h-screen pb-20 md:pb-0">
           {children}
         </main>
         <MobileNav />
