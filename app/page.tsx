@@ -1,19 +1,33 @@
-export default function Home() {
+import { HeroSection } from '@/components/home/hero-section';
+import { CategoryRow } from '@/components/home/category-row';
+import { getPlatformStats, getShowcaseCategories } from '@/app/actions/public';
+
+export const revalidate = 60; // Revalidate every 60 seconds
+
+export default async function Home() {
+  // Fetch data in parallel
+  const [stats, categories] = await Promise.all([
+    getPlatformStats(),
+    getShowcaseCategories(),
+  ]);
+
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center p-24">
-      <h1 className="text-4xl font-bold text-primary">
-        Ninlanee Farm
-      </h1>
-      <p className="mt-4 text-xl text-gray-400">
-        Infrastructure Initialization Complete (Block 1.1)
-      </p>
-      <div className="mt-8 flex gap-4">
-        <button className="px-6 py-2 bg-primary text-white rounded font-bold hover:bg-red-700 transition">
-          Enter Farm
-        </button>
-        <button className="px-6 py-2 border border-gray-600 rounded font-bold hover:border-white transition">
-          Admin Portal
-        </button>
+    <div className="min-h-screen">
+      {/* Hero Section */}
+      <HeroSection 
+        totalChickens={stats.totalChickens}
+        totalFarms={stats.totalFarms}
+      />
+
+      {/* Category Rows */}
+      <div className="space-y-4 pb-16">
+        {categories.map((category) => (
+          <CategoryRow
+            key={category.id}
+            title={category.name}
+            chickens={category.chickens}
+          />
+        ))}
       </div>
     </div>
   );
