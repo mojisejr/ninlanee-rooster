@@ -7,6 +7,7 @@ import { Plus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { redirect } from 'next/navigation';
 import { DashboardFeedback } from '@/components/dashboard/dashboard-feedback';
+import { checkAdmin } from '@/lib/auth-guard';
 
 export default async function DashboardPage() {
     const session = await auth.api.getSession({
@@ -17,6 +18,7 @@ export default async function DashboardPage() {
         redirect('/');
     }
 
+    const isAdmin = await checkAdmin();
     const chickens = await getUserChickens();
 
     return (
@@ -27,11 +29,13 @@ export default async function DashboardPage() {
                     <h1 className="text-3xl font-bold text-white">My Farm</h1>
                     <p className="text-gray-400">จัดการข้อมูลไก่และสายพันธุ์ของคุณ</p>
                 </div>
-                <Button asChild className="bg-primary hover:bg-primary/90 text-white shadow-lg shadow-primary/20">
-                    <Link href="/registry/new">
-                        <Plus className="mr-2 w-4 h-4" /> ลงทะเบียนไก่ใหม่
-                    </Link>
-                </Button>
+                {isAdmin && (
+                    <Button asChild className="bg-primary hover:bg-primary/90 text-white shadow-lg shadow-primary/20">
+                        <Link href="/registry/new">
+                            <Plus className="mr-2 w-4 h-4" /> ลงทะเบียนไก่ใหม่
+                        </Link>
+                    </Button>
+                )}
             </div>
 
             {chickens.length === 0 ? (
@@ -42,11 +46,13 @@ export default async function DashboardPage() {
                         </div>
                         <div>
                             <h3 className="text-xl font-semibold">ยังไม่มีข้อมูลไก่</h3>
-                            <p className="text-gray-400">เริ่มสร้างคอลเลกชันสายพันธุ์ของคุณเลย</p>
+                            <p className="text-gray-400">{isAdmin ? 'เริ่มสร้างคอลเลกชันสายพันธุ์ของคุณเลย' : 'คุณยังไม่มีไก่ในระบบ'}</p>
                         </div>
-                        <Button asChild variant="outline">
-                            <Link href="/registry/new">ลงทะเบียนตัวแรก</Link>
-                        </Button>
+                        {isAdmin && (
+                            <Button asChild variant="outline">
+                                <Link href="/registry/new">ลงทะเบียนตัวแรก</Link>
+                            </Button>
+                        )}
                     </div>
                 </div>
             ) : (

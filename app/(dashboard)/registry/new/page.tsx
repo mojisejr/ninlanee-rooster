@@ -1,17 +1,10 @@
 import { getCategories } from '@/app/actions/chicken';
 import { RegistryForm } from '@/components/registry/registry-form';
-import { auth } from '@/lib/auth';
-import { headers } from 'next/headers';
-import { redirect } from 'next/navigation';
+import { requireAdmin } from '@/lib/auth-guard';
 
 export default async function RegistryPage() {
-  const session = await auth.api.getSession({
-    headers: await headers()
-  });
-
-  if (!session) {
-    redirect('/');
-  }
+  // Admin-only page guard
+  await requireAdmin();
 
   const categories = await getCategories();
 
