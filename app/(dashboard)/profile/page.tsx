@@ -20,7 +20,7 @@ export default async function ProfilePage() {
     const user = session.user;
 
     return (
-        <div className="container mx-auto px-4 py-8 max-w-2xl">
+        <div className="container mx-auto px-4 py-8 pt-20 md:pt-24 max-w-2xl">
             <div className="space-y-6">
                 {/* Header */}
                 <div className="text-center space-y-2">
