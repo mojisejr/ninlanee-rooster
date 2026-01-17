@@ -115,17 +115,12 @@ export default async function ChickenDetailPage({ params }: PageProps) {
         </div>
       </div>
 
-      {/* Fixed Bottom Action (Optional - Maybe Contact button?) */}
+      {/* Fixed Bottom Action */}
       <div className="fixed bottom-0 left-0 w-full p-4 glass border-t border-white/10 bg-black/80 backdrop-blur-xl z-30 pb-safe">
-        <div className="max-w-2xl mx-auto flex gap-3">
-             <button className="flex-1 bg-white text-black font-bold py-3 rounded-xl hover:bg-gray-200 transition">
+        <div className="max-w-2xl mx-auto">
+             <button className="w-full bg-white text-black font-bold py-3 rounded-xl hover:bg-gray-200 transition">
                 ติดต่อเจ้าของ
              </button>
-             {chicken.breedingFee && (
-                 <button className="flex-1 bg-primary text-white font-bold py-3 rounded-xl hover:bg-primary/90 transition">
-                    จองผสม ({new Intl.NumberFormat('th-TH').format(chicken.breedingFee)})
-                 </button>
-             )}
         </div>
       </div>
       

@@ -26,11 +26,20 @@ export function Navbar() {
   // Hide Navbar on Admin pages
   if (pathname.startsWith('/admin')) return null;
 
+  // Check if user is admin
+  const userRole = (session?.user as any)?.role;
+  const isAdmin = userRole === 'ADMIN';
+
   const navLinks = [
     { name: "Home", href: "/" },
     { name: "Dashboard", href: "/dashboard" },
     { name: "Showcase", href: "/showcase" },
   ];
+
+  // Add Admin link for admin users
+  if (isAdmin) {
+    navLinks.push({ name: "Admin", href: "/admin/dashboard" });
+  }
 
   return (
     <nav
