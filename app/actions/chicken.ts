@@ -7,8 +7,9 @@ import { headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
 import { deleteFiles } from './storage';
+import { ChickenFormData } from '@/lib/schemas';
 
-export async function createChicken(formData: any, imageUrls: string[]) {
+export async function createChicken(formData: unknown, imageUrls: string[]) {
   const session = await auth.api.getSession({
     headers: await headers()
   });
@@ -27,7 +28,7 @@ export async function createChicken(formData: any, imageUrls: string[]) {
     };
   }
 
-  const { name, categoryId, sex, birthDate, color, description, sireId, damId } = validatedFields.data;
+  const { name, categoryId, sex, birthDate, color, description, sireId, damId, weight, wingTag, breedingFee, operationalStatus } = validatedFields.data;
 
   try {
     const chicken = await prisma.chicken.create({
@@ -38,6 +39,10 @@ export async function createChicken(formData: any, imageUrls: string[]) {
         birthDate: birthDate ? new Date(birthDate) : undefined,
         color,
         description,
+        weight,
+        wingTag,
+        breedingFee,
+        operationalStatus,
         ownerId: session.user.id,
         sireId: sireId || null,
         damId: damId || null,
@@ -61,7 +66,7 @@ export async function createChicken(formData: any, imageUrls: string[]) {
   redirect('/dashboard?success=true');
 }
 
-export async function updateChicken(id: string, formData: any, imageUrls: string[]) {
+export async function updateChicken(id: string, formData: unknown, imageUrls: string[]) {
   const session = await auth.api.getSession({
     headers: await headers()
   });
@@ -80,7 +85,7 @@ export async function updateChicken(id: string, formData: any, imageUrls: string
     };
   }
 
-  const { name, categoryId, sex, birthDate, color, description, sireId, damId } = validatedFields.data;
+  const { name, categoryId, sex, birthDate, color, description, sireId, damId, weight, wingTag, breedingFee, operationalStatus } = validatedFields.data;
 
   try {
     const currentChicken = await prisma.chicken.findUnique({
@@ -115,6 +120,10 @@ export async function updateChicken(id: string, formData: any, imageUrls: string
           birthDate: birthDate ? new Date(birthDate) : undefined,
           color,
           description,
+          weight,
+          wingTag,
+          breedingFee,
+          operationalStatus,
           sireId: sireId || null,
           damId: damId || null,
           status: 'PENDING', // Reset status to PENDING on edit? Or keep as is? Let's reset to ensure it's re-verified if critical info changes. Or maybe 'DRAFT' if we had draft. Let's keep existing status or maybe set to PENDING. Design decision: Let's set to PENDING.

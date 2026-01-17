@@ -6,6 +6,7 @@ import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
 
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
 export default function ApprovalList({ chickens }: { chickens: any[] }) {
     const router = useRouter();
     const [isPending, startTransition] = useTransition();

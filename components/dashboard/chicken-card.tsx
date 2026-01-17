@@ -6,10 +6,12 @@ import { Edit2 } from 'lucide-react';
 import { DeleteChickenButton } from './delete-button';
 
 interface ChickenCardProps {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   chicken: any; // Using any for quick scaffolding, strictly should be Prisma type
 }
 
 export function ChickenCard({ chicken }: ChickenCardProps) {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const mainImage = chicken.media.find((m: any) => m.isMain)?.url || chicken.media[0]?.url || '/placeholder-chicken.jpg';
 
     return (

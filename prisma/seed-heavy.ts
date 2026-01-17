@@ -109,6 +109,7 @@ async function main() {
   console.log('🐔 Seeding Chicken Lineage...')
 
   // Layer 1: Grandparents (G1)
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const g1Chickens: any[] = []
   for (let i = 0; i < 8; i++) {
     const sex = i % 2 === 0 ? Sex.MALE : Sex.FEMALE
@@ -128,6 +129,10 @@ async function main() {
         ownerId: getRandomItem(usersMap),
         categoryId: categoriesMap.get(sex === Sex.MALE ? 'พ่อพันธุ์หลัก' : 'แม่พันธุ์หลัก')!,
         birthDate: new Date('2020-01-01'),
+        weight: 2.8 + Math.random(),
+        wingTag: `G1-TAG-${i + 1}`,
+        breedingFee: sex === Sex.MALE ? 100000 : undefined,
+        operationalStatus: 'RETIRED',
       }
     })
     
@@ -145,6 +150,7 @@ async function main() {
   console.log(`   -> Created ${g1Chickens.length} Grandparents (G1)`)
 
   // Layer 2: Parents (G2)
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const g2Chickens: any[] = []
   for (let i = 0; i < 12; i++) {
     const sex = i % 2 === 0 ? Sex.MALE : Sex.FEMALE
@@ -170,6 +176,10 @@ async function main() {
         sireId: sire?.id,
         damId: dam?.id,
         birthDate: new Date('2022-06-15'),
+        weight: 2.6 + Math.random(),
+        wingTag: `G2-TAG-${i + 1}`,
+        breedingFee: sex === Sex.MALE ? 50000 : undefined,
+        operationalStatus: 'BREEDING',
       }
     })
 
@@ -187,6 +197,7 @@ async function main() {
   console.log(`   -> Created ${g2Chickens.length} Parents (G2)`)
 
   // Layer 3: The Stars (G3 - Current Generation)
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const g3Chickens: any[] = []
   for (let i = 0; i < 30; i++) {
     const sex = Math.random() > 0.5 ? Sex.MALE : Sex.FEMALE
@@ -221,6 +232,10 @@ async function main() {
         microchip: Math.random() > 0.5 ? generateMicrochip() : null, // Some have chip
         description: 'ไก่รุ่นใหม่ อนาคตไกล พร้อมย้ายค่าย',
         ownerId: getRandomItem(usersMap), // Link to Admin or Mock User
+        weight: 2.3 + Math.random(),
+        wingTag: `G3-TAG-${i + 1}`,
+        breedingFee: sex === Sex.MALE ? 8000 : undefined,
+        operationalStatus: Math.random() > 0.8 ? 'SOLD' : 'READY',
         categoryId: categoriesMap.get(categoryName)!,
         sireId: sire?.id,
         damId: dam?.id,

@@ -105,6 +105,12 @@ model Chicken {
   microchip   String?   @unique
   description String?   @db.Text
   
+  // Phase 2.5: Data Alignment (Stats)
+  weight            Float?    // น้ำหนัก (kg)
+  wingTag           String?   @map("wing_tag") // เบอร์กิ๊ป
+  breedingFee       Float?    @map("breeding_fee") // ราคารับผสม
+  operationalStatus String?   @default("READY") @map("operational_status") // READY, SOLD, ETC
+
   // การควบคุมการแสดงผลและสิทธิ์ (The 2-Step Protocol)
   isApproved  Boolean   @default(false) @map("is_approved") // ผ่านการตรวจสอบเบื้องต้น -> ปรากฏในหน้า Public Showcase
   isCertified Boolean   @default(false) @map("is_certified") // ได้รับการรับรองสายพันธุ์ -> ปรากฏปุ่มดาวน์โหลดใบเซอร์

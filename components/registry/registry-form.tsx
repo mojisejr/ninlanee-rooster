@@ -17,17 +17,20 @@ import { toast } from 'sonner';
 
 interface RegistryFormProps {
   categories: { id: string; name: string }[];
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   initialData?: any;
 }
 
 export function RegistryForm({ categories, initialData }: RegistryFormProps) {
   // const router = useRouter();
   const [step, setStep] = useState(1);
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const [imageUrls, setImageUrls] = useState<string[]>(initialData?.media?.map((m: any) => m.url) || []);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const form = useForm<ChickenFormData>({
-    resolver: zodResolver(chickenSchema),
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    resolver: zodResolver(chickenSchema) as any,
     defaultValues: initialData ? {
       name: initialData.name,
       categoryId: initialData.categoryId,
@@ -35,10 +38,15 @@ export function RegistryForm({ categories, initialData }: RegistryFormProps) {
       birthDate: initialData.birthDate ? new Date(initialData.birthDate).toISOString().split('T')[0] : '', // Format YYYY-MM-DD
       color: initialData.color || '',
       description: initialData.description || '',
+      weight: initialData.weight || undefined,
+      wingTag: initialData.wingTag || '',
+      breedingFee: initialData.breedingFee || undefined,
+      operationalStatus: initialData.operationalStatus || 'READY',
       sireId: initialData.sireId || undefined,
       damId: initialData.damId || undefined,
     } : {
       sex: 'MALE',
+      operationalStatus: 'READY',
     },
   });
 
@@ -67,7 +75,7 @@ export function RegistryForm({ categories, initialData }: RegistryFormProps) {
   };
 
   const nextToImages = async () => {
-    const valid = await form.trigger(['name', 'categoryId', 'sex', 'birthDate', 'color', 'description']);
+    const valid = await form.trigger(['name', 'categoryId', 'sex', 'birthDate', 'color', 'description', 'weight', 'wingTag', 'breedingFee', 'operationalStatus']);
     if (valid) setStep(2);
   };
 
@@ -142,6 +150,37 @@ export function RegistryForm({ categories, initialData }: RegistryFormProps) {
                 <Label>สี / ตำหนิเด่น</Label>
                 <Input {...form.register('color')} placeholder="เช่น สาแดง, แข้งดำ" />
               </div>
+            </div>
+
+            <div className="grid grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <Label>น้ำหนัก (กก.)</Label>
+                <Input type="number" step="0.1" {...form.register('weight')} placeholder="เช่น 2.7" />
+              </div>
+              <div className="space-y-2">
+                <Label>เบอร์กิ๊ป / เลขหู</Label>
+                <Input {...form.register('wingTag')} placeholder="เช่น TAG-123" />
+              </div>
+            </div>
+
+            <div className="grid grid-cols-2 gap-4">
+               <div className="space-y-2">
+                 <Label>สถานะปัจจุบัน</Label>
+                 <select 
+                   {...form.register('operationalStatus')}
+                   className="flex h-10 w-full rounded-md border border-white/10 bg-black/50 px-3 py-1 text-sm shadow-sm backdrop-blur-md focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary text-white"
+                 >
+                   <option value="READY">พร้อมใช้งาน / พร้อมผสม</option>
+                   <option value="BREEDING">กำลังผสมพันธุ์ / ติดภารกิจ</option>
+                   <option value="RESTING">พักฟื้น</option>
+                   <option value="SOLD">ย้ายค่ายแล้ว (Sold)</option>
+                   <option value="RETIRED">ปลดเกษียณ</option>
+                 </select>
+               </div>
+               <div className="space-y-2">
+                 <Label>ราคารับผสม / ค่าตัว</Label>
+                 <Input type="number" {...form.register('breedingFee')} placeholder="ระบุหากต้องการ" />
+               </div>
             </div>
 
             <div className="space-y-2">
