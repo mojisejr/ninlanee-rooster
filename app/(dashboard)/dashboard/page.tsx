@@ -22,7 +22,7 @@ export default async function DashboardPage() {
     const chickens = await getUserChickens();
 
     return (
-        <div className="container mx-auto px-4 py-8">
+        <div className="container mx-auto px-4 py-8 pt-20 md:pt-24">
             <DashboardFeedback />
             <div className="flex flex-col md:flex-row justify-between items-center mb-8 gap-4">
                 <div>

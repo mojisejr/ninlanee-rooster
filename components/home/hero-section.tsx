@@ -6,9 +6,9 @@ interface HeroSectionProps {
   totalFarms: number;
 }
 
-export function HeroSection({ totalChickens, totalFarms }: HeroSectionProps) {
+export function HeroSection({ totalChickens }: HeroSectionProps) {
   return (
-    <section className="relative min-h-[70vh] flex items-center justify-center overflow-hidden">
+    <section className="relative min-h-[70vh] flex items-center justify-center overflow-hidden pt-20">
       {/* Background Gradient */}
       <div className="absolute inset-0 bg-gradient-to-br from-red-900/20 via-black to-yellow-900/20" />
       
@@ -35,10 +35,6 @@ export function HeroSection({ totalChickens, totalFarms }: HeroSectionProps) {
             <div className="text-4xl font-bold text-primary">{totalChickens}+</div>
             <div className="text-gray-300">ไก่ที่ได้รับการรับรอง</div>
           </div>
-          <div className="glass px-8 py-4 rounded-lg">
-            <div className="text-4xl font-bold text-primary">{totalFarms}+</div>
-            <div className="text-gray-300">ฟาร์มในระบบ</div>
-          </div>
         </div>
 
         {/* CTA Buttons */}
@@ -46,11 +42,6 @@ export function HeroSection({ totalChickens, totalFarms }: HeroSectionProps) {
           <Link href="/showcase">
             <Button size="lg" variant="primary">
               ค้นหาพ่อพันธุ์
-            </Button>
-          </Link>
-          <Link href="/registry">
-            <Button size="lg" variant="glass">
-              ลงทะเบียนไก่ของคุณ
             </Button>
           </Link>
         </div>

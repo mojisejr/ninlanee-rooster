@@ -48,6 +48,16 @@ body {
 }
 
 /* Glassmorphism Utilities */
+
+/* Hide scrollbar while keeping scroll functionality */
+.scrollbar-hide {
+  -ms-overflow-style: none;  /* IE and Edge */
+  scrollbar-width: none;  /* Firefox */
+}
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;  /* Chrome, Safari, Opera */
+}
+
 .glass {
   background: rgba(20, 20, 20, 0.7);
   backdrop-filter: blur(10px);

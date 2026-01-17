@@ -5,7 +5,7 @@ export default async function AdminDashboardPage() {
     const pendingChickens = await getPendingChickens();
 
     return (
-        <div className="space-y-8">
+        <div className="space-y-8 pt-20 md:pt-24">
             <div className="glass rounded-3xl p-8 border border-white/5 bg-black/40">
                 <div className="flex flex-col md:flex-row md:items-start md:justify-between gap-6 mb-8">
                     <div>

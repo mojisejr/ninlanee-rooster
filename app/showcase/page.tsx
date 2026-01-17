@@ -25,10 +25,10 @@ export default async function ShowcasePage(props: Props) {
       {/* Header */}
       <div className="mb-12 space-y-4 text-center md:text-left">
         <h1 className="text-4xl md:text-5xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-primary via-white to-primary/50 font-kanit">
-          The Glass Gallery
+          Showcase
         </h1>
         <p className="text-muted-foreground text-lg font-light max-w-2xl">
-          รวบรวมสุดยอดพันธุกรรมควายไทยและไก่ชนคุณภาพ จากฟาร์มที่ได้รับการรับรองมาตรฐาน (Certified Farms)
+          รวบรวมสุดยอดพันธุกรรมไก่ชนคุณภาพ จากฟาร์มที่ได้รับการรับรองมาตรฐาน
         </p>
       </div>
 

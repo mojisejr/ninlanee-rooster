@@ -79,9 +79,15 @@ export default function ApprovalList({ chickens }: { chickens: any[] }) {
                                 <span className="text-zinc-300 font-medium">{chicken.category?.name || '-'}</span>
                              </p>
                              <span className="hidden sm:block w-1 h-1 rounded-full bg-zinc-700"></span>
-                             <p className="flex items-center gap-1">
-                                <span className="text-zinc-600">โดย:</span> 
-                                <span className="text-zinc-300">{chicken.owner?.name || chicken.owner?.email || '-'}</span>
+                             <p className="flex items-center gap-1 font-mono text-xs">
+                                <span className="text-zinc-600">User ID:</span> 
+                                <button 
+                                  onClick={() => navigator.clipboard.writeText(chicken.ownerId)}
+                                  className="text-zinc-300 hover:text-white transition-colors underline decoration-dotted underline-offset-2"
+                                  title="Click to copy"
+                                >
+                                  {chicken.ownerId.slice(0, 8)}...{chicken.ownerId.slice(-4)}
+                                </button>
                              </p>
                         </div>
                         
