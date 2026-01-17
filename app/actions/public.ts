@@ -161,3 +161,48 @@ export async function getShowcaseChickens(filters: ShowcaseFilter = {}) {
     return { chickens: [], total: 0, totalPages: 0, currentPage: 1 };
   }
 }
+
+/**
+ * Get full chicken detail with 3-generation pedigree
+ */
+export async function getChickenDetail(id: string) {
+  try {
+    const chicken = await prisma.chicken.findUnique({
+      where: { id },
+      include: {
+        media: true,
+        category: true,
+        owner: {
+          select: {
+            name: true,
+            farmName: true,
+            image: true,
+            phone: true,
+          }
+        },
+        // Level 2: Parents
+        sire: {
+          include: {
+            media: { where: { isMain: true }, take: 1 },
+            // Level 3: Grandparents (Sire side)
+            sire: { select: { id: true, name: true, media: { where: { isMain: true }, take: 1 } } },
+            dam: { select: { id: true, name: true, media: { where: { isMain: true }, take: 1 } } },
+          }
+        },
+        dam: {
+          include: {
+            media: { where: { isMain: true }, take: 1 },
+            // Level 3: Grandparents (Dam side)
+            sire: { select: { id: true, name: true, media: { where: { isMain: true }, take: 1 } } },
+            dam: { select: { id: true, name: true, media: { where: { isMain: true }, take: 1 } } },
+          }
+        }
+      }
+    });
+
+    return chicken;
+  } catch (error) {
+    console.error('Failed to fetch chicken detail:', error);
+    return null;
+  }
+}
