@@ -2,6 +2,9 @@
 
 import { prisma } from '@/lib/db';
 import { Prisma } from '@prisma/client';
+import { auth } from '@/lib/auth';
+import { headers } from 'next/headers';
+import { checkAdmin } from '@/lib/auth-guard';
 
 /**
  * Get platform statistics for homepage
@@ -164,6 +167,7 @@ export async function getShowcaseChickens(filters: ShowcaseFilter = {}) {
 
 /**
  * Get full chicken detail with 3-generation pedigree
+ * Only returns approved chickens unless viewer is admin or owner
  */
 export async function getChickenDetail(id: string) {
   try {
@@ -199,6 +203,25 @@ export async function getChickenDetail(id: string) {
         }
       }
     });
+
+    if (!chicken) {
+      return null;
+    }
+
+    // Check if chicken is approved
+    if (!chicken.isApproved) {
+      // Allow access only to admin or owner
+      const session = await auth.api.getSession({
+        headers: await headers()
+      });
+      
+      const isAdmin = await checkAdmin();
+      const isOwner = session?.user?.id === chicken.ownerId;
+      
+      if (!isAdmin && !isOwner) {
+        return null; // Hide unapproved chicken from public
+      }
+    }
 
     return chicken;
   } catch (error) {

@@ -8,6 +8,7 @@ import { redirect } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
 import { deleteFiles } from './storage';
 import { ChickenFormData } from '@/lib/schemas';
+import { checkAdmin } from '@/lib/auth-guard';
 
 export async function createChicken(formData: unknown, imageUrls: string[]) {
   const session = await auth.api.getSession({
@@ -16,6 +17,12 @@ export async function createChicken(formData: unknown, imageUrls: string[]) {
 
   if (!session) {
     return { success: false, message: 'Unauthorized' };
+  }
+
+  // Admin-only restriction
+  const isAdmin = await checkAdmin();
+  if (!isAdmin) {
+    return { success: false, message: 'Admin access required' };
   }
 
   const validatedFields = chickenSchema.safeParse(formData);
