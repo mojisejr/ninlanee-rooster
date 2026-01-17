@@ -8,6 +8,7 @@ interface ChickenCardProps {
   ownerName?: string | null;
   farmName?: string | null;
   isCertified?: boolean;
+  aspectRatio?: "square" | "portrait";
   className?: string;
 }
 
@@ -18,6 +19,7 @@ export function ChickenCard({
   ownerName,
   farmName,
   isCertified,
+  aspectRatio = "square",
   className,
 }: ChickenCardProps) {
   return (
@@ -29,7 +31,10 @@ export function ChickenCard({
       )}
     >
       {/* Image */}
-      <div className="aspect-square bg-neutral-900 relative">
+      <div className={cn(
+        "bg-neutral-900 relative w-full",
+        aspectRatio === "square" ? "aspect-square" : "aspect-[3/4]"
+      )}>
         {imageUrl ? (
           <img
             src={imageUrl}
